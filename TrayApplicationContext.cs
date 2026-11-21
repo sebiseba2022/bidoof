@@ -71,6 +71,8 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _notifyIcon = new NotifyIcon
         {
             ContextMenuStrip = menu,
+            Icon = _isEnabled ? _onIcon : _offIcon,
+            Text = _isEnabled ? "Bidoof — ON (Agent alerts active)" : "Bidoof — OFF (Muted)",
             Visible = true
         };
         _notifyIcon.DoubleClick += (_, _) => ToggleEnabled();

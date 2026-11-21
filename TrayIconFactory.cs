@@ -1,18 +1,16 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Runtime.InteropServices;
+using System.Drawing.Imaging;
+using System.IO;
 
 namespace Bidoof;
 
 internal static class TrayIconFactory
 {
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool DestroyIcon(IntPtr hIcon);
-
     public static Icon CreateIcon(bool enabled)
     {
-        using var bmp = new Bitmap(32, 32);
+        using var bmp = new Bitmap(32, 32, PixelFormat.Format32bppArgb);
         using (var g = Graphics.FromImage(bmp))
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -63,15 +61,38 @@ internal static class TrayIconFactory
             }
         }
 
-        IntPtr hIcon = bmp.GetHicon();
-        try
+        return BitmapToIcon(bmp);
+    }
+
+    private static Icon BitmapToIcon(Bitmap bmp)
+    {
+        using var pngStream = new MemoryStream();
+        bmp.Save(pngStream, ImageFormat.Png);
+        byte[] pngBytes = pngStream.ToArray();
+
+        using var icoStream = new MemoryStream(22 + pngBytes.Length);
+        using (var writer = new BinaryWriter(icoStream, System.Text.Encoding.UTF8, leaveOpen: true))
         {
-            using var tempIcon = Icon.FromHandle(hIcon);
-            return (Icon)tempIcon.Clone();
+            // ICONDIR header (6 bytes)
+            writer.Write((short)0); // Reserved
+            writer.Write((short)1); // Type: 1 = ICO
+            writer.Write((short)1); // Image count
+
+            // ICONDIRENTRY (16 bytes)
+            writer.Write((byte)bmp.Width);  // Width
+            writer.Write((byte)bmp.Height); // Height
+            writer.Write((byte)0);          // Color palette
+            writer.Write((byte)0);          // Reserved
+            writer.Write((short)1);         // Color planes
+            writer.Write((short)32);        // Bits per pixel
+            writer.Write(pngBytes.Length);  // Image size
+            writer.Write(22);               // Offset to PNG data
+
+            // PNG payload
+            writer.Write(pngBytes);
         }
-        finally
-        {
-            DestroyIcon(hIcon);
-        }
+
+        icoStream.Position = 0;
+        return new Icon(icoStream);
     }
 }

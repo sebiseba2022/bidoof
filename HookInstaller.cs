@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -53,7 +54,11 @@ internal static class HookInstaller
 
             root[HookName] = hookEntry;
 
-            var options = new JsonSerializerOptions { WriteIndented = true };
+            var options = new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            };
             File.WriteAllText(hooksJsonPath, root.ToJsonString(options) + Environment.NewLine);
         }
         catch
