@@ -79,8 +79,9 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
         UpdateUiState();
 
-        // Ensure Antigravity global Stop hook points to our notify script.
+        // Register global agent completion hooks for Antigravity and GitHub Copilot.
         HookInstaller.EnsureAntigravityHookRegistered();
+        HookInstaller.EnsureCopilotHookRegistered();
 
         // Start background Named Pipe listener for agent completion signals.
         Task.Run(() => RunPipeServerLoop(_cts.Token));

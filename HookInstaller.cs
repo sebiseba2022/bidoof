@@ -14,7 +14,7 @@ internal static class HookInstaller
     {
         try
         {
-            string notifyScriptPath = ResolveNotifyScriptPath();
+            string notifyScriptPath = ResolveHookScriptPath("notify.js");
             if (string.IsNullOrWhiteSpace(notifyScriptPath) || !File.Exists(notifyScriptPath))
             {
                 return;
@@ -67,10 +67,59 @@ internal static class HookInstaller
         }
     }
 
-    private static string ResolveNotifyScriptPath()
+    public static void EnsureCopilotHookRegistered()
     {
-        // 1. Prefer hook/notify.js right next to Bidoof.exe
-        string localPath = Path.Combine(AppContext.BaseDirectory, "hook", "notify.js");
+        try
+        {
+            string notifyScriptPath = ResolveHookScriptPath("notify.ps1");
+            if (!File.Exists(notifyScriptPath))
+            {
+                return;
+            }
+
+            string userHome = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string? copilotHome = Environment.GetEnvironmentVariable("COPILOT_HOME");
+            if (string.IsNullOrWhiteSpace(copilotHome))
+            {
+                copilotHome = Path.Combine(userHome, ".copilot");
+            }
+
+            string hooksDir = Path.Combine(copilotHome, "hooks");
+            Directory.CreateDirectory(hooksDir);
+
+            string escapedScriptPath = notifyScriptPath.Replace("'", "''", StringComparison.Ordinal);
+            string hooksJsonPath = Path.Combine(hooksDir, "bidoof-notify.json");
+            var root = new JsonObject
+            {
+                ["version"] = 1,
+                ["hooks"] = new JsonObject
+                {
+                    ["agentStop"] = new JsonArray(
+                        new JsonObject
+                        {
+                            ["type"] = "command",
+                            ["powershell"] = $"& '{escapedScriptPath}'",
+                            ["timeoutSec"] = 5
+                        })
+                }
+            };
+
+            var options = new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            };
+            File.WriteAllText(hooksJsonPath, root.ToJsonString(options) + Environment.NewLine);
+        }
+        catch
+        {
+            // Do not crash tray app if the Copilot hook cannot be written.
+        }
+    }
+
+    private static string ResolveHookScriptPath(string scriptName)
+    {
+        string localPath = Path.Combine(AppContext.BaseDirectory, "hook", scriptName);
         if (File.Exists(localPath))
         {
             return localPath;
@@ -80,7 +129,7 @@ internal static class HookInstaller
         DirectoryInfo? dir = new DirectoryInfo(AppContext.BaseDirectory);
         for (int i = 0; i < 5 && dir is not null; i++)
         {
-            string candidate = Path.Combine(dir.FullName, "hook", "notify.js");
+            string candidate = Path.Combine(dir.FullName, "hook", scriptName);
             if (File.Exists(candidate))
             {
                 return candidate;

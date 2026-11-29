@@ -1,6 +1,6 @@
 # Bidoof
 
-A lightweight, windowless Windows system tray app that plays a 3-second chime whenever your AI agent (Antigravity IDE, Antigravity CLI, or any agent session using Antigravity hooks) finishes a task and is ready for you to review.
+A lightweight, windowless Windows system tray app that plays a 3-second chime when an Antigravity or GitHub Copilot agent finishes a task and is ready for you to review.
 
 ## Features
 
@@ -11,7 +11,9 @@ A lightweight, windowless Windows system tray app that plays a 3-second chime wh
   - **Start with Windows**
   - **Close App**
 - **3-second built-in chime**: Synthesized in memory (no external audio files needed). Optionally drop a custom `sound.wav` next to `Bidoof.exe` to use your own sound.
-- **Automatic Antigravity hook integration**: On startup, registers a global `Stop` hook in `~/.gemini/config/hooks.json` so every Antigravity chat/conversation notifies Bidoof when the agent finishes (ignoring manual cancellations and non-idle background waits).
+- **Automatic Antigravity hook integration**: Registers a global `Stop` hook in `~/.gemini/config/hooks.json`.
+- **Automatic GitHub Copilot hook integration**: Registers a personal `agentStop` hook in `%USERPROFILE%\.copilot\hooks\bidoof-notify.json` (or `%COPILOT_HOME%\hooks\bidoof-notify.json` if `COPILOT_HOME` is set). This works with GitHub Copilot agent sessions in VS Code when the session target is **Copilot**. Restart VS Code after starting Bidoof so the hook is loaded.
+- **Visual Studio**: GitHub Copilot hooks are not currently documented as supported in Visual Studio, so Bidoof cannot automatically detect when a Visual Studio agent turn finishes.
 
 ## Build & Run
 
@@ -33,4 +35,4 @@ dotnet publish .\Bidoof.csproj -c Release -r win-x64 --self-contained true -o pu
 iscc .\installer.iss
 ```
 
-The installer starts Bidoof after setup. Antigravity hook notifications require Node.js to be installed.
+The installer starts Bidoof after setup. Antigravity hook notifications require Node.js to be installed; VS Code Copilot notifications use the built-in Windows PowerShell.
