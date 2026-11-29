@@ -9,6 +9,8 @@
     <AssemblyName>Bidoof</AssemblyName>
     <RootNamespace>Bidoof</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>assets\bidoof.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
   </PropertyGroup>
 
   <ItemGroup>

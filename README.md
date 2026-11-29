@@ -19,3 +19,18 @@ A lightweight, windowless Windows system tray app that plays a 3-second chime wh
 dotnet build -c Release
 .\bin\Release\net10.0-windows\Bidoof.exe
 ```
+
+## Windows Installer
+
+The GitHub Actions workflow builds a self-contained x64 installer whenever code is pushed to `main`. Download `Bidoof-Setup.exe` from the **Artifacts** section of the successful workflow run. The installer is per-user and does not require administrator privileges.
+
+Pushing a version tag such as `v1.0.0` also creates a GitHub Release with the installer attached.
+
+To build the installer locally, publish the app and compile `installer.iss` with Inno Setup 6:
+
+```powershell
+dotnet publish .\Bidoof.csproj -c Release -r win-x64 --self-contained true -o publish /p:PublishSingleFile=true
+iscc .\installer.iss
+```
+
+The installer starts Bidoof after setup. Antigravity hook notifications require Node.js to be installed.
