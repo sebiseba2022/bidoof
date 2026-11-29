@@ -26,7 +26,9 @@ dotnet build -c Release
 
 The GitHub Actions workflow builds a self-contained x64 installer whenever code is pushed to `main`. Download `Bidoof-Setup.exe` from the **Artifacts** section of the successful workflow run. The installer is per-user and does not require administrator privileges.
 
-Pushing a version tag such as `v1.0.0` also creates a GitHub Release with the installer attached.
+The executable includes descriptive file properties (product, company, description, and version). These are not a digital signature and do not establish a verified publisher. Smart App Control requires a trusted code-signing certificate; without one, Windows may continue to block the installer or executable.
+
+Pushing a version tag such as `v1.0.1` also creates a GitHub Release with the installer attached.
 
 To build the installer locally, publish the app and compile `installer.iss` with Inno Setup 6:
 

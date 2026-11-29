@@ -1,5 +1,5 @@
 #define AppName "Bidoof"
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.1"
 
 [Setup]
 AppId={{E02CE932-BEC4-4B5D-B032-1E7FCF0E7617}
